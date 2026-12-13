@@ -4,19 +4,19 @@ export interface Vector2D {
 }
 
 export interface EnvironmentParams {
-    // planetRadius: number;      
-    surfaceAirDensity: number;  
+    surfaceAirDensity: number;
     gravity: number;
 }
 
 export interface Stage {
-    //id: string;
     dryMass: number;
     fuelMass: number;
     thrustForce: number;
     burnRate: number;
     dragCoefficient: number;
 }
+
+export type SimStatus = 'idle' | 'running' | 'paused' | 'landed';
 
 export interface Telemetry {
     position: Vector2D;
@@ -25,16 +25,24 @@ export interface Telemetry {
     altitude: number;
     totalVelocity: number;
     timeElapsed: number;
+    remainingFuel: number;
+    orientationDeg: number;
+    isThrusting: boolean;
+    hasLiftedOff: boolean;
+    maxAltitude: number;
+    maxVelocity: number;
+    airDensityAtAltitude: number;
+    dragForce: number;
 }
 
 export interface SimState {
     launchAngle: number;
     rocket: Stage;
     environment: EnvironmentParams;
-    // stages: Stage[];
-    // currentStageIndex: number;  
-
+    status: SimStatus;
+    timeScale: number;
     telemetry: Telemetry;
+    trajectory: Vector2D[];
 
     setLaunchAngle: (angle: number) => void;
     setDryMass: (mass: number) => void;
@@ -45,4 +53,11 @@ export interface SimState {
     updateTelemetry: (newTelemetry: Telemetry) => void;
     updateGravity: (newGravity: number) => void;
     updateFuel: (newFuelMass: number) => void;
+
+    setTimeScale: (scale: number) => void;
+    launch: () => void;
+    pause: () => void;
+    resume: () => void;
+    reset: () => void;
+    stepSimulation: (dt: number) => void;
 }

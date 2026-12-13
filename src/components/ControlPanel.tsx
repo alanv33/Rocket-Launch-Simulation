@@ -42,6 +42,19 @@ export default function ControlPanel() {
     const minGravity = 0;
     const maxGravity = 50;
 
+    const status = useSimState((state) => state.status);
+    const timeScale = useSimState((state) => state.timeScale);
+    const setTimeScale = useSimState((state) => state.setTimeScale);
+    const launch = useSimState((state) => state.launch);
+    const pause = useSimState((state) => state.pause);
+    const resume = useSimState((state) => state.resume);
+    const reset = useSimState((state) => state.reset);
+
+    const isLocked = status === "running" || status === "paused";
+    const totalMass = dryMass + fuelMass;
+    const weight = totalMass * gravity;
+    const twr = weight > 0 ? thrust / weight : thrust > 0 ? Infinity : 0;
+
     const panelStyle: React.CSSProperties = {
         width: '80%',
         padding: '20px',
@@ -114,10 +127,140 @@ export default function ControlPanel() {
                 `}
             </style>
 
-            <h3 style={{ margin: '0 0 1px 0', width: '100%', textAlign: 'center' }}>
-                Control Panel
-            </h3>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '30px', width: '100%' }}>
+            <div
+                style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '16px',
+                    width: '100%',
+                    paddingBottom: '12px',
+                    borderBottom: '1px solid rgba(255, 255, 255, 0.12)',
+                }}
+            >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    {status === 'idle' || status === 'landed' ? (
+                        <button
+                            type="button"
+                            onClick={launch}
+                            style={{
+                                padding: '10px 26px',
+                                fontSize: '15px',
+                                fontWeight: 'bold',
+                                fontFamily: 'monospace',
+                                backgroundColor: '#16a34a',
+                                color: '#ffffff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
+                            }}
+                        >
+                            {status === 'landed' ? 'RELAUNCH' : 'LAUNCH'}
+                        </button>
+                    ) : status === 'running' ? (
+                        <button
+                            type="button"
+                            onClick={pause}
+                            style={{
+                                padding: '10px 26px',
+                                fontSize: '15px',
+                                fontWeight: 'bold',
+                                fontFamily: 'monospace',
+                                backgroundColor: '#d97706',
+                                color: '#ffffff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
+                            }}
+                        >
+                            PAUSE
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            onClick={resume}
+                            style={{
+                                padding: '10px 26px',
+                                fontSize: '15px',
+                                fontWeight: 'bold',
+                                fontFamily: 'monospace',
+                                backgroundColor: '#2563eb',
+                                color: '#ffffff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                cursor: 'pointer',
+                                boxShadow: '0 2px 6px rgba(0, 0, 0, 0.4)',
+                            }}
+                        >
+                            RESUME
+                        </button>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={reset}
+                        style={{
+                            padding: '10px 18px',
+                            fontSize: '14px',
+                            fontWeight: 'bold',
+                            fontFamily: 'monospace',
+                            backgroundColor: '#dc2626',
+                            color: '#ffffff',
+                            border: 'none',
+                            borderRadius: '6px',
+                            cursor: 'pointer',
+                        }}
+                    >
+                        RESET
+                    </button>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '20px', fontSize: '13px' }}>
+                    <div>
+                        Total Mass: <span style={{ color: '#93c5fd', fontWeight: 'bold' }}>{totalMass} kg</span>
+                    </div>
+                    <div>
+                        TWR:{' '}
+                        <span
+                            style={{
+                                color: twr >= 1 ? '#4ade80' : '#f87171',
+                                fontWeight: 'bold',
+                            }}
+                        >
+                            {twr === Infinity ? '∞' : twr.toFixed(2)}
+                        </span>
+                    </div>
+                </div>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '13px' }}>
+                    <span style={{ color: '#cbd5e1', marginRight: '4px' }}>Sim Speed:</span>
+                    {[1, 2, 5, 10].map((scale) => (
+                        <button
+                            key={scale}
+                            type="button"
+                            onClick={() => setTimeScale(scale)}
+                            style={{
+                                padding: '5px 10px',
+                                fontSize: '12px',
+                                fontFamily: 'monospace',
+                                fontWeight: 'bold',
+                                borderRadius: '4px',
+                                border: '1px solid rgba(255, 255, 255, 0.25)',
+                                backgroundColor: timeScale === scale ? '#3b82f6' : '#4b5563',
+                                color: '#ffffff',
+                                cursor: 'pointer',
+                            }}
+                        >
+                            {scale}x
+                        </button>
+                    ))}
+                </div>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '30px', width: '100%', opacity: isLocked ? 0.65 : 1, pointerEvents: isLocked ? 'none' : 'auto' }}>
                 <div style={controlGroupStyle}>
                     <div style={labelStyle}>
                         <span>Launch Angle</span>
@@ -128,7 +271,6 @@ export default function ControlPanel() {
                             type="range"
                             min={minLaunchAngle}
                             max={maxLaunchAngle}
-                            defaultValue="90"
                             step="1"
                             value={launchAngle}
                             style={sliderStyle}
@@ -144,7 +286,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    setLaunchAngle(0 as any);
+                                    setLaunchAngle(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -182,7 +324,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    updateFuel(0 as any);
+                                    updateFuel(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -206,7 +348,6 @@ export default function ControlPanel() {
                             min={minGravity}
                             max={maxGravity}
                             step="0.1"
-                            defaultValue="9.8"
                             value={gravity}
                             style={sliderStyle}
                             onChange={(e) => updateGravity(Number(e.target.value))}
@@ -221,7 +362,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    updateGravity(0 as any);
+                                    updateGravity(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -259,7 +400,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    updateThrust(0 as any);
+                                    updateThrust(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -298,7 +439,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    updateDrag(0 as any);
+                                    updateDrag(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -336,7 +477,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    setDryMass(0 as any);
+                                    setDryMass(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -374,7 +515,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    setBurnRate(0 as any);
+                                    setBurnRate(0);
                                     e.target.value = "";
                                     return;
                                 }
@@ -398,7 +539,6 @@ export default function ControlPanel() {
                             min={minAirDensity}
                             max={maxAirDensity}
                             step="0.1"
-                            defaultValue="1.225"
                             value={airDensity}
                             style={sliderStyle}
                             onChange={(e) => setAirDensity(Number(e.target.value))}
@@ -413,7 +553,7 @@ export default function ControlPanel() {
                             onChange={(e) => {
                                 const rawVal = e.target.value;
                                 if (rawVal === "") {
-                                    setAirDensity(0 as any);
+                                    setAirDensity(0);
                                     e.target.value = "";
                                     return;
                                 }
