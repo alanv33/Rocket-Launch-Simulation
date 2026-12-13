@@ -21,14 +21,14 @@ An interactive online rocket launch simulator built with React, TypeScript, Vite
 All simulation math is implemented in [`src/physics/rocketPhysics.ts`](src/physics/rocketPhysics.ts):
 
 - **Mass & Fuel Burn**:
-  $$m(t) = m_{\text{dry}} + m_{\text{fuel}}(t), \qquad \Delta m = \min\big(m_{\text{fuel}}, \; \dot{m} \cdot h\big)$$
+  $$m(t) = m_{\mathrm{dry}} + m_{\mathrm{fuel}}(t), \quad \Delta m = \min(m_{\mathrm{fuel}}, \dot{m} \cdot h)$$
 - **Exponential Atmosphere** (scale height $H = 8500\text{ m}$):
-  $$\rho(y) = \rho_0 \exp\!\left(-\frac{\max(0, y)}{8500}\right)$$
+  $$\rho(y) = \rho_0 \exp\left(-\frac{\max(0, y)}{8500}\right)$$
 - **Forces** (reference area $A = 1.0\text{ m}^2$):
-  - **Thrust**: $\vec{F}_T = (F_{\text{eff}} \cos\theta, \; F_{\text{eff}} \sin\theta)$
-  - **Drag**: $\vec{F}_D = -\frac{1}{2} \rho(y) \, v^2 \, C_d \, A \, \hat{v}$
-  - **Gravity**: $\vec{F}_g = (0, \; -m \, g)$
-- **Orientation**: Follows `launchAngle` on the pad and at low speed ($|\vec{v}| < 2\text{ m/s}$), then aligns with the velocity vector $\operatorname{atan2}(v_y, v_x)$ for a natural gravity turn.
+  - **Thrust**: $`\vec{F}_T = (F_{\mathrm{eff}} \cos\theta, F_{\mathrm{eff}} \sin\theta)`$
+  - **Drag**: $`\vec{F}_D = -\frac{1}{2} \rho(y) v^2 C_d A \hat{v}`$
+  - **Gravity**: $`\vec{F}_g = (0, -m g)`$
+- **Orientation**: Follows `launchAngle` on the pad and at low speed ($`|\vec{v}| < 2\text{ m/s}`$), then aligns with the velocity vector $`\mathrm{atan2}(v_y, v_x)`$ for a natural gravity turn.
 - **Integration**: 4th-order Runge-Kutta (RK4) with substeps capped at `1/60` s, launchpad normal-force constraint before liftoff, and ground-impact interpolation at $y = 0$.
 
 ## Configurable Parameters
